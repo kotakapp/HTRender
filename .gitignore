@@ -1,0 +1,11 @@
+node_modules/
+dist/
+android/
+ios/
+.DS_Store
+*.apk
+*.aab
+.idea/
+.vscode/
+*.log
+.capacitor/

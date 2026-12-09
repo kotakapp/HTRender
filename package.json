@@ -1,0 +1,21 @@
+{
+  "name": "htrender",
+  "version": "1.0.0",
+  "description": "Offline frame-by-frame HTML/Canvas video renderer with audio & subtitles",
+  "type": "module",
+  "scripts": {
+    "start": "npx --yes serve -p 8080 .",
+    "sync": "npx cap sync android",
+    "open:android": "npx cap open android"
+  },
+  "keywords": [
+    "video",
+    "webcodecs",
+    "offline-render",
+    "capacitor",
+    "subtitles"
+  ],
+  "license": "MIT",
+  "devDependencies": {},
+  "dependencies": {}
+}

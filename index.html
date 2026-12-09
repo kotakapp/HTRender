@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
+  <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>HTRender</title>
+  <link rel="stylesheet" href="src/styles/tokens.css" />
+  <link rel="stylesheet" href="src/styles/base.css" />
+  <link rel="stylesheet" href="src/styles/components.css" />
+  <link rel="stylesheet" href="src/styles/layout.css" />
+</head>
+<body>
+  <div id="app" class="app">
+    <header class="topbar">
+      <div class="topbar__brand">
+        <span class="topbar__logo">HT</span>
+        <span class="topbar__title">HTRender</span>
+      </div>
+      <div class="topbar__actions">
+        <button type="button" id="btn-theme" class="btn btn--ghost btn--icon" title="Тема" aria-label="Переключить тему">
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="main">
+      <!-- Preview -->
+      <section class="panel panel--preview">
+        <div class="panel__header">
+          <h2 class="panel__title">Превью</h2>
+          <span id="preview-timecode" class="mono timecode">00:00:00.00</span>
+        </div>
+        <div class="preview-stage">
+          <canvas id="preview-canvas" width="1280" height="720"></canvas>
+          <div id="preview-placeholder" class="preview-placeholder">
+            Сцена рендерится кадр за кадром по точной шкале времени
+          </div>
+        </div>
+        <div class="preview-controls">
+          <button type="button" id="btn-play-preview" class="btn btn--secondary btn--sm">Превью сцены</button>
+          <label class="duration-field">
+            <span>Длительность, с</span>
+            <input type="number" id="input-duration" min="0.5" max="120" step="0.5" value="5" />
+          </label>
+        </div>
+      </section>
+
+      <!-- Settings -->
+      <section class="panel panel--settings">
+        <div class="panel__header">
+          <h2 class="panel__title">Параметры экспорта</h2>
+        </div>
+
+        <div class="settings-grid">
+          <!-- HTML source -->
+          <fieldset class="card">
+            <legend>Источник HTML</legend>
+            <div class="field">
+              <label for="input-html">Файл .html</label>
+              <input type="file" id="input-html" accept=".html,.htm,text/html" />
+              <p id="html-info" class="hint">Не загружен — используется демо-сцена</p>
+            </div>
+            <div class="field">
+              <label for="textarea-html">Или вставьте HTML</label>
+              <textarea id="textarea-html" rows="6" placeholder="&lt;div style=&quot;color:#fff;font:600 48px system-ui;display:grid;place-items:center;height:100%&quot;&gt;Кадр &lt;span id=&quot;t&quot;&gt;0&lt;/span&gt;s&lt;/div&gt;&#10;&lt;script&gt;&#10;window.onHtrTime = (t) =&gt; document.getElementById(&apos;t&apos;).textContent = t.toFixed(2);&#10;&lt;/script&gt;"></textarea>
+            </div>
+            <div class="field field--row">
+              <button type="button" id="btn-html-apply" class="btn btn--secondary btn--sm">Применить HTML</button>
+              <button type="button" id="btn-html-clear" class="btn btn--ghost btn--sm">Сбросить к демо</button>
+            </div>
+            <p class="hint">Для анимации по таймкоду используйте <code>window.onHtrTime(t)</code> или CSS <code>var(--t)</code>.</p>
+          </fieldset>
+
+          <!-- Video -->
+          <fieldset class="card">
+            <legend>Видео</legend>
+            <div class="field">
+              <label for="select-resolution">Разрешение</label>
+              <select id="select-resolution">
+                <option value="1280x720">720p (1280×720)</option>
+                <option value="1920x1080" selected>1080p (1920×1080)</option>
+                <option value="2560x1440">1440p (2560×1440)</option>
+                <option value="3840x2160">4K (3840×2160)</option>
+                <option value="1080x1920">9:16 вертикаль (1080×1920)</option>
+                <option value="1080x1080">1:1 квадрат (1080×1080)</option>
+                <option value="custom">Своё…</option>
+              </select>
+            </div>
+            <div class="field field--row field--custom-res" id="custom-res" hidden>
+              <label>Ширина <input type="number" id="input-width" min="16" max="4096" step="2" value="1920" /></label>
+              <label>Высота <input type="number" id="input-height" min="16" max="4096" step="2" value="1080" /></label>
+            </div>
+            <div class="field">
+              <label for="select-fps">FPS</label>
+              <select id="select-fps">
+                <option value="24">24</option>
+                <option value="25">25</option>
+                <option value="30" selected>30</option>
+                <option value="50">50</option>
+                <option value="60">60</option>
+                <option value="custom">Своё…</option>
+              </select>
+            </div>
+            <div class="field" id="custom-fps-wrap" hidden>
+              <label for="input-fps">Кастомный FPS</label>
+              <input type="number" id="input-fps" min="1" max="120" step="1" value="30" />
+            </div>
+            <div class="field">
+              <label for="select-vcodec">Видеокодек</label>
+              <select id="select-vcodec">
+                <option value="avc">H.264 (AVC)</option>
+                <option value="vp9">VP9</option>
+                <option value="av1">AV1</option>
+              </select>
+              <p id="vcodec-support" class="hint"></p>
+            </div>
+            <div class="field">
+              <label for="select-quality">Качество</label>
+              <select id="select-quality">
+                <option value="high">Высокое (низкий CRF / высокий битрейт)</option>
+                <option value="medium" selected>Среднее</option>
+                <option value="low">Низкое (быстрее / меньше файл)</option>
+                <option value="custom-bitrate">Свой битрейт…</option>
+              </select>
+            </div>
+            <div class="field" id="custom-vbitrate-wrap" hidden>
+              <label for="input-vbitrate">Видео битрейт, Mbps</label>
+              <input type="number" id="input-vbitrate" min="0.5" max="80" step="0.5" value="8" />
+            </div>
+          </fieldset>
+
+          <!-- Audio -->
+          <fieldset class="card">
+            <legend>Аудио</legend>
+            <div class="field">
+              <label for="input-audio">Аудиофайл</label>
+              <input type="file" id="input-audio" accept="audio/*,.mp3,.wav,.aac,.ogg,.m4a" />
+              <p id="audio-info" class="hint">Не загружен — видео без звука</p>
+            </div>
+            <div class="field">
+              <label for="select-acodec">Аудиокодек</label>
+              <select id="select-acodec">
+                <option value="aac" selected>AAC</option>
+                <option value="opus">Opus</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="select-abitrate">Битрейт звука, kbps</label>
+              <select id="select-abitrate">
+                <option value="64">64</option>
+                <option value="96">96</option>
+                <option value="128" selected>128</option>
+                <option value="192">192</option>
+                <option value="256">256</option>
+                <option value="320">320</option>
+              </select>
+            </div>
+          </fieldset>
+
+          <!-- Subtitles -->
+          <fieldset class="card">
+            <legend>Субтитры</legend>
+            <div class="field">
+              <label class="toggle-row">
+                <input type="checkbox" id="chk-subs-enabled" checked />
+                <span>Вшить субтитры в кадр</span>
+              </label>
+            </div>
+            <div id="subs-fields">
+            <div class="field">
+              <label for="input-subs">Файл SRT / VTT</label>
+              <input type="file" id="input-subs" accept=".srt,.vtt,text/plain" />
+            </div>
+            <div class="field">
+              <label for="textarea-subs">Или вставьте реплики</label>
+              <textarea id="textarea-subs" rows="5" placeholder="00:00:00,000 --> 00:00:02,500&#10;Привет, HTRender&#10;&#10;00:00:02,500 --> 00:00:05,000&#10;Точный offline-рендер"></textarea>
+            </div>
+            <div class="field field--row">
+              <label>Размер <input type="number" id="input-sub-size" min="12" max="96" value="36" /></label>
+              <label>Позиция
+                <select id="select-sub-pos">
+                  <option value="bottom" selected>Низ</option>
+                  <option value="center">Центр</option>
+                  <option value="top">Верх</option>
+                </select>
+              </label>
+            </div>
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="render-actions">
+          <button type="button" id="btn-render" class="btn btn--primary btn--lg">
+            Запустить рендер
+          </button>
+          <button type="button" id="btn-cancel" class="btn btn--danger btn--lg" hidden>
+            Отменить
+          </button>
+        </div>
+
+        <div id="progress-block" class="progress-block" hidden>
+          <div class="progress-bar">
+            <div id="progress-fill" class="progress-bar__fill"></div>
+          </div>
+          <div class="progress-meta">
+            <span id="progress-label" class="mono">Кадр 0 из 0</span>
+            <span id="progress-pct" class="mono">0%</span>
+          </div>
+          <p id="progress-status" class="hint">Ожидание…</p>
+        </div>
+
+        <div id="result-block" class="result-block" hidden>
+          <p class="result-title">Готово</p>
+          <video id="result-video" controls playsinline></video>
+          <a id="result-download" class="btn btn--secondary" download="htrender-output.mp4">Скачать файл</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span class="footer__note">Детерминированный offline-рендер · WebCodecs + muxer</span>
+      <span id="support-badge" class="badge">Проверка кодеков…</span>
+    </footer>
+  </div>
+
+  <!-- mp4-muxer (ESM) -->
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

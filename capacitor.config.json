@@ -1,0 +1,11 @@
+{
+  "appId": "com.example.htrender",
+  "appName": "HTRender",
+  "webDir": ".",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}
